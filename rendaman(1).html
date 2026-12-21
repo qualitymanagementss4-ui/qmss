@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laporan Rendaman</title>
+<meta name="claude:search" content="Aplikasi formulir Laporan Rendaman untuk pemeriksaan baja tahan karat. Isi data tungku, ukuran lebar, tebal, panjang, cacat permukaan, lalu hasil teks laporan dibuat otomatis dan bisa disalin atau dikirim ke WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--bd:#d9dde3;--ac:#1d5fd1;--ac2:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1e2329;--tx:#e8eaed;--mu:#9aa3ad;--bd:#343b44;--ac:#5b9bff;--ac2:#0b1220}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px}
+.w{max-width:640px;margin:0 auto}h1{font-size:20px;margin:4px 0 12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--mu);margin:6px 0 2px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+textarea{min-height:190px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.row span{font-size:13px}.res{font-size:11px;color:var(--mu);grid-column:2;margin-top:-4px}
+.bar{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 0;background:var(--bg)}
+button{flex:1;font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px;background:var(--ac);color:var(--ac2)}
+button.s{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+pre{white-space:pre-wrap;word-break:break-word;font:13px/1.45 ui-monospace,Menlo,monospace;margin:0}
+</style></head><body><div class="w">
+<h1>Laporan Rendaman</h1>
+
+<div class="c"><h2>Info Produksi (1 kotak)</h2>
+<textarea id="hd">GCNS连铸
+第26A449浇次
+断面：220*1246
+定尺：10.3m
+牌号：S30403
+钢种：304L-LZ0
+用途：LZ
+执行标准：ASTM A240
+客户 :   外贸WM白皮(印尼轧制)</textarea></div>
+
+<div class="c"><h2>Tungku / PS</h2><div class="r">
+<div><label>No. urut tungku</label><input id="fn" inputmode="numeric" value="19"></div>
+<div><label>PS / kode baja</label><input id="ps" value="Y261220A13B-6"></div></div></div>
+
+<div class="c"><h2>JN/JW</h2><div class="r">
+<div><label>Pilihan</label><select id="jm"><option value="j">JN/JW</option><option value="t">Tulisan Tangan</option></select></div>
+<div><label id="jl">Nilai JN/JW</label><input id="jv" value="70/80MM"></div></div></div>
+
+<div class="c"><h2>Susut Panas &amp; Suhu</h2><div class="r">
+<div><label>热缩值 (mm)</label><input id="sh" inputmode="decimal" value="-4"></div>
+<div><label>温度 WD (°C)</label><input id="tp" inputmode="numeric" value="181"></div></div></div>
+
+<div class="c"><h2>Lebar (ukuran sebenarnya)</h2><div id="wd"></div></div>
+<div class="c"><h2>Tebal</h2><div id="th"></div></div>
+
+<div class="c"><h2>Panjang</h2><div class="r">
+<div><label>热缩值 (tampilan)</label><input id="ls" value="-0.0010M"></div>
+<div><label>Pengurang (m)</label><input id="lv" inputmode="decimal" value="0.010"></div></div>
+<div id="ln" style="margin-top:6px"></div></div>
+
+<div class="c"><h2>Cacat 表面质量 (10 kolom)</h2><div id="df"></div></div>
+
+<div class="c"><h2>Sisi Baja 坯型</h2><div class="r">
+<div><label>Kolom 1</label><select id="s1"><option>LSY</option><option>LGD</option></select><input id="v1" value="1MM" style="margin-top:6px"></div>
+<div><label>Kolom 2</label><select id="s2"><option>FSY</option><option>FGD</option></select><input id="v2" value="2MM" style="margin-top:6px"></div></div></div>
+
+<div class="c"><h2>Hasil Laporan</h2><pre id="out"></pre></div>
+<div class="bar"><button class="s" id="wa">WhatsApp</button><button id="cp">Salin Laporan</button></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var W=[["头上宽 (TSK)",1250],["头中宽 (TZK)",1245],["头下宽 (TXK)",1249],["中上宽 (ZSK)",1250],["中下宽 (ZXK)",1250],["尾上宽 (WSK)",1250],["尾中宽 (WZK)",1245],["尾下宽 (WXK)",1249]];
+var T=[["TD :"],["DL JB 150MM HD",219],["DZ HD",219],["DF JB 150MM HD",219],["WD :"],["DL JB 150MM HD",219],["DZ HD",219],["DF JB 150MM HD",219],["TD SISI :"],["LT 1.5M HD",218],["FT 1.5M HD",218],["WD SISI :"],["LW 1.5M HD",218],["FW 1.5M HD",218]];
+var D=["D41 M N ZM","D19 M N GHI 10C","D23 L W ABC 7C 10*15MM SD  2MM","D05 L NW ZM ZM SD 0.5MM","D06 L NW DEF TC SD 0.5MM","D36 L W ABCGHI 2C TC SD 1MM","D32 L NW TWD","F01 L F: 7MM","F07 L W ZM SD 1MM",""];
+var h="";
+W.forEach(function(w,i){h+='<div class="row"><span>'+w[0]+'</span><input class="wi" inputmode="decimal" value="'+w[1]+'"><div class="res" id="rw'+i+'"></div></div>'});
+$("wd").innerHTML=h;
+h="";T.forEach(function(t,i){h+=t.length==1?'<div style="font-weight:600;margin:6px 0 4px">'+t[0]+'</div>':'<div class="row"><span>'+t[0]+'</span><input class="t" inputmode="decimal" value="'+t[1]+'"></div>'});
+$("th").innerHTML=h;
+h="";D.forEach(function(d,i){h+='<input class="d" style="margin-bottom:6px" placeholder="Cacat '+(i+1)+'" value="'+d+'">'});
+$("df").innerHTML=h;
+$("ln").innerHTML='<div class="row"><span>长度 L (CD)</span><input id="L" inputmode="decimal" value="10.330"></div><div class="row"><span>长度 F (CD)</span><input id="F" inputmode="decimal" value="10.320"></div><div class="row"><span>对线线 N</span><input id="N" inputmode="decimal" value="10.390"></div><div class="row"><span>对角线 Q</span><input id="Q" inputmode="decimal" value="10.380"></div>';
+function sg(v){return v<0?"-"+Math.abs(v):"+"+v}
+function build(){
+ var s=parseFloat($("sh").value)||0,lv=parseFloat($("lv").value)||0,o=[];
+ $("jl").textContent=$("jm").value=="j"?"Nilai JN/JW":"Tulisan tangan";
+ o.push($("hd").value.trim(),"","第 "+$("fn").value+" 炉 PS",$("ps").value,"");
+ o.push("JN/JW : "+$("jv").value,"");
+ o.push("热缩值 : "+(s>0?"+":"")+s+"MM","温 度 (WD) :"+$("tp").value+"°C","");
+ var ws=document.querySelectorAll(".wi");
+ W.forEach(function(w,i){var a=parseFloat(ws[i].value)||0,r=Math.round((a+s)*100)/100,t=a+sg(s).replace("+","+").replace("-","-")+"="+r;
+  t=a+(s<0?"-"+Math.abs(s):"+"+s)+"="+r;$("rw"+i).textContent="= "+t;
+  o.push(w[0]+"  : "+t);if(i==2||i==4)o.push("")});
+ o.push("");var ts=document.querySelectorAll(".t"),k=0;
+ T.forEach(function(t){if(t.length==1)o.push(t[0]);else o.push((t[0]+"              ").slice(0,14)+" : "+ts[k++].value)});
+ o.push("","热缩值 : "+$("ls").value);
+ var L=parseFloat($("L").value)||0,F=parseFloat($("F").value)||0;
+ o.push("长 度L(CD)  : "+L.toFixed(3)+"-"+lv.toFixed(3)+"="+(L-lv).toFixed(3));
+ o.push("长 度F(CD)  : "+F.toFixed(3)+"-"+lv.toFixed(3)+"="+(F-lv).toFixed(3));
+ o.push("对线线  N     : "+$("N").value,"对角线  Q     : "+$("Q").value,"","表面 质量(YC) :");
+ document.querySelectorAll(".d").forEach(function(d){if(d.value.trim())o.push(d.value.trim())});
+ o.push("","坯型 (YC):",$("s1").value+" :"+$("v1").value,$("s2").value+" :"+$("v2").value);
+ return o.join("\n")}
+function up(){$("out").textContent=build()}
+document.addEventListener("input",up);document.addEventListener("change",up);up();
+$("jm").onchange=function(){$("jv").value=this.value=="j"?"70/80MM":"";up()};
+$("cp").onclick=function(){var t=build(),b=this;
+ var ok=function(){b.textContent="Tersalin ✓";setTimeout(function(){b.textContent="Salin Laporan"},1500)};
+ try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+ function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}};
+$("wa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent(build()),"_blank")};
+</script></body></html>
